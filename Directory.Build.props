@@ -1,4 +1,4 @@
-<Project>
+﻿<Project>
   <!-- Settings shared by every project in the solution. -->
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
@@ -13,7 +13,7 @@
     <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
 
     <!-- Release metadata (shown in the exe's Properties > Details). Bump Version per release. -->
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>FlowGuard</Product>
     <Company>FlowGuard</Company>
     <Copyright>Copyright © 2026 FlowGuard contributors</Copyright>

@@ -6,6 +6,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:tray="http://schemas.lepo.co/wpfui/2022/xaml/tray"
                  xmlns:vm="clr-namespace:FlowGuard.UI.ViewModels"
+                 xmlns:local="clr-namespace:FlowGuard.UI"
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
                  Title="FlowGuard"
@@ -304,6 +305,11 @@
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/flowguard.ico" />
             </ui:TitleBar.Icon>
+            <ui:TitleBar.TrailingContent>
+                <ui:Button Content="Report a bug" Icon="{ui:SymbolIcon Bug24}" Appearance="Transparent"
+                           Padding="10,4" Margin="0,0,8,0" VerticalAlignment="Center" Click="OnReportBug"
+                           ToolTip="{x:Static local:MainWindow.ReportBugToolTip}" />
+            </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
         <!-- Tray icon: zero-size, registers itself when first rendered. -->
@@ -320,6 +326,8 @@
                     <MenuItem Header="Movie mode" IsCheckable="True" IsChecked="{Binding MovieModeEnabled, Mode=TwoWay}" />
                     <MenuItem Header="Smart sharing" IsCheckable="True" IsChecked="{Binding SharingEnabled, Mode=TwoWay}" />
                     <MenuItem Header="Focus mode" IsCheckable="True" IsChecked="{Binding FocusModeEnabled, Mode=TwoWay}" />
+                    <Separator />
+                    <MenuItem Header="Report a bug" Click="OnReportBug" />
                     <Separator />
                     <MenuItem Header="{Binding PauseMenuText}" Click="OnTrayPause" />
                     <MenuItem Header="Exit" Click="OnTrayExit" />
@@ -694,6 +702,18 @@
                         </StackPanel>
                         <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
                                    Text="Local network traffic (NAS, printers, other PCs), DNS and pings are never slowed: only traffic crossing your internet line is managed." />
+
+                        <TextBlock Style="{StaticResource SettingLabel}" Margin="0,18,0,0" Text="Support" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,8"
+                                   Text="Found a bug or have an idea? Email me. Attaching the log (Open log) helps a lot." />
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="Report a bug" Icon="{ui:SymbolIcon Bug24}" Appearance="Primary"
+                                       Click="OnReportBug" Margin="0,0,8,0" />
+                            <ui:Button x:Name="CopyEmailButton" Content="Copy email" Icon="{ui:SymbolIcon Copy24}"
+                                       Click="OnCopySupportEmail" Margin="0,0,12,0" />
+                            <TextBox Text="{x:Static local:MainWindow.SupportEmail}" IsReadOnly="True" BorderThickness="0"
+                                     Background="Transparent" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </TabItem>
             </TabControl>

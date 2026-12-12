@@ -80,6 +80,13 @@ Files:
 - **Traffic that can't be matched to an app is shown as "Unattributed traffic".** This is usually
   a connection that closed within milliseconds.
 
+## Support
+
+Bug, question or idea? Click **Report a bug** at the top of the window (also in the tray menu):
+it opens a ready-made email (in your email app, or Gmail in the browser). Or email
+**aliqassim532@gmail.com** directly. Attaching the log (`%LocalAppData%\FlowGuard\flowguard.log`)
+helps a lot.
+
 ## Building from source
 
 Requires the .NET 10 SDK (the project targets `net10.0-windows`).

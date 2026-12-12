@@ -282,6 +282,78 @@ public partial class MainWindow : FluentWindow
             OpenShell("notepad.exe", $"\"{_vm.LogFilePath}\"");
     }
 
+    public const string SupportEmail = "aliqassim532@gmail.com";
+
+    public const string ReportBugToolTip = "Found a bug? Send me an email: " + SupportEmail;
+
+    /// <summary>
+    /// Opens a ready-made bug report email to support: in the email app if one is set up, otherwise
+    /// in Gmail in the browser (most people on Windows use webmail, and "mailto:" then goes nowhere).
+    /// </summary>
+    private void OnReportBug(object sender, RoutedEventArgs e)
+    {
+        string version = AppVersion();
+        string subject = $"FlowGuard {version} bug report";
+        string body = "What happened?\n\n\nWhat did you expect?\n\n\n" +
+                      $"---\nFlowGuard {version}\n{Environment.OSVersion.VersionString}\n" +
+                      $"Please attach the log file if you can: {_vm.LogFilePath}\n";
+        string s = Uri.EscapeDataString(subject), b = Uri.EscapeDataString(body);
+
+        string[] uris = HasEmailApp()
+            ? [$"mailto:{SupportEmail}?subject={s}&body={b}", $"https://mail.google.com/mail/?view=cm&fs=1&to={SupportEmail}&su={s}&body={b}"]
+            : [$"https://mail.google.com/mail/?view=cm&fs=1&to={SupportEmail}&su={s}&body={b}"];
+        foreach (string uri in uris)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+                return;
+            }
+            catch (Exception ex)
+            {
+                Log.Info($"Couldn't open {uri[..Math.Min(40, uri.Length)]}: {ex.Message}");
+            }
+        }
+        CopySupportEmail();
+        _vm.ShowError("Couldn't open email", $"The address {SupportEmail} was copied. Paste it into your email.");
+    }
+
+    /// <summary>True when Windows has an app chosen for "mailto:" links.</summary>
+    private static bool HasEmailApp()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\mailto\UserChoice");
+            return !string.IsNullOrWhiteSpace(key?.GetValue("ProgId") as string);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string AppVersion()
+    {
+        string version = typeof(MainWindow).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion
+            ?? typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "?";
+        int plus = version.IndexOf('+');
+        return plus > 0 ? version[..plus] : version;
+    }
+
+    private void OnCopySupportEmail(object sender, RoutedEventArgs e) => CopySupportEmail();
+
+    private async void CopySupportEmail()
+    {
+        try { Clipboard.SetText(SupportEmail); }
+        catch { return; }
+        CopyEmailButton.Content = "Copied";
+        await System.Threading.Tasks.Task.Delay(1500);
+        CopyEmailButton.Content = "Copy email";
+    }
+
     private void OpenShell(string exe, string args)
     {
         try

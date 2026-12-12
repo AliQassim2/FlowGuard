@@ -5,7 +5,7 @@
 .DESCRIPTION
     Output (under artifacts\):
       FlowGuard-<version>-win-x64\        FlowGuard.exe + WinDivert.dll + WinDivert64.sys +
-                                          WinDivertSharp.dll + README.md + THIRD-PARTY-NOTICES.md +
+                                          WinDivertSharp.dll + LICENSE + README.md + THIRD-PARTY-NOTICES.md +
                                           licenses\ (LGPL-3.0, GPL-3.0, GPL-2.0 texts)
       FlowGuard-<version>-win-x64.zip     the same folder, zipped
     The SHA-256 of the zip is printed at the end.
@@ -67,7 +67,7 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 New-Item -ItemType Directory $stage | Out-Null
 
 foreach ($file in $expected) { Copy-Item (Join-Path $publishDir $file) $stage }
-Copy-Item README.md, THIRD-PARTY-NOTICES.md $stage
+Copy-Item LICENSE, README.md, THIRD-PARTY-NOTICES.md $stage
 # Full LGPL/GPL texts required alongside the WinDivert components.
 Copy-Item licenses (Join-Path $stage 'licenses') -Recurse
 
