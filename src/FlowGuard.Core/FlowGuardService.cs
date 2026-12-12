@@ -179,6 +179,10 @@ public sealed class FlowGuardService : IDisposable
 
     public byte GetRank(string key) => Qos.GetRank(key);
 
+    /// <summary>The number <paramref name="key"/> gets when it has none of its own (<see cref="Rank.None"/> = left alone).</summary>
+    public byte GetDefaultRank(string key) =>
+        QosController.NoDefaultRank.Contains(key) ? Rank.None : Qos.Options.DefaultRank;
+
     public IReadOnlyDictionary<string, byte> GetRanks() => Qos.GetRanks();
 
     public QosOptions QosOptions
@@ -400,6 +404,7 @@ public sealed class FlowGuardService : IDisposable
             AutoThrottle = new AutoThrottleSetting
             {
                 Enabled = q.Enabled,
+                DefaultPriority = q.DefaultRank,
                 FallbackKBps = q.MinBytesPerSecond / 1024.0,
                 HoldSeconds = q.HoldTime.TotalSeconds,
             },
@@ -454,6 +459,7 @@ public sealed class FlowGuardService : IDisposable
         Qos.Options = Qos.Options with
         {
             Enabled = a.Enabled,
+            DefaultRank = Rank.Clamp(a.DefaultPriority),
             MinBytesPerSecond = (long)(Math.Clamp(a.FallbackKBps, 1, 100_000) * 1024),
             HoldTime = TimeSpan.FromSeconds(Math.Clamp(a.HoldSeconds, 0, 600)),
         };

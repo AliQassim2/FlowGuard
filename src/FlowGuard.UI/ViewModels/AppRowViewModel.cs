@@ -33,6 +33,7 @@ public sealed partial class AppRowViewModel : ObservableObject
         _syncing = true;
         _rank = service.GetRank(key);
         _rankText = RankToText(_rank);
+        _rankPlaceholder = DefaultRankText();
         _hardLimit = service.GetLimits().GetValueOrDefault(key);
         _downLimitText = Units.LimitText(_hardLimit.DownBytesPerSecond);
         _upLimitText = Units.LimitText(_hardLimit.UpBytesPerSecond);
@@ -63,6 +64,9 @@ public sealed partial class AppRowViewModel : ObservableObject
     [ObservableProperty] private bool _isVideo;
 
     [ObservableProperty] private string _rankText;
+
+    /// <summary>Shown faded in an empty priority box: the default number this row gets, or "—".</summary>
+    [ObservableProperty] private string _rankPlaceholder;
     [ObservableProperty] private string _downLimitText;
     [ObservableProperty] private string _upLimitText;
 
@@ -102,8 +106,15 @@ public sealed partial class AppRowViewModel : ObservableObject
         _rank = rank;
         _syncing = true;
         RankText = RankToText(rank);
+        RankPlaceholder = DefaultRankText();
         _syncing = false;
         OnPropertyChanged(nameof(Rank));
+    }
+
+    private string DefaultRankText()
+    {
+        byte d = _service.GetDefaultRank(ExeName);
+        return d == Core.Qos.Rank.None ? "—" : d.ToString();
     }
 
     partial void OnDownLimitTextChanged(string value) => ApplyLimit();

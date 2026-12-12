@@ -282,65 +282,27 @@ public partial class MainWindow : FluentWindow
             OpenShell("notepad.exe", $"\"{_vm.LogFilePath}\"");
     }
 
-    public const string SupportEmail = "aliqassim532@gmail.com";
+    public const string SupportEmail = FeedbackSender.SupportEmail;
 
-    public const string ReportBugToolTip = "Found a bug? Send me an email: " + SupportEmail;
+    public const string ReportBugToolTip = "Report a problem or suggest an idea: it goes straight to the developer";
 
-    /// <summary>
-    /// Opens a ready-made bug report email to support: in the email app if one is set up, otherwise
-    /// in Gmail in the browser (most people on Windows use webmail, and "mailto:" then goes nowhere).
-    /// </summary>
+    private FeedbackWindow? _feedback;
+
+    /// <summary>Opens the in-app form for a problem report or suggestion (one at a time).</summary>
     private void OnReportBug(object sender, RoutedEventArgs e)
     {
-        string version = AppVersion();
-        string subject = $"FlowGuard {version} bug report";
-        string body = "What happened?\n\n\nWhat did you expect?\n\n\n" +
-                      $"---\nFlowGuard {version}\n{Environment.OSVersion.VersionString}\n" +
-                      $"Please attach the log file if you can: {_vm.LogFilePath}\n";
-        string s = Uri.EscapeDataString(subject), b = Uri.EscapeDataString(body);
-
-        string[] uris = HasEmailApp()
-            ? [$"mailto:{SupportEmail}?subject={s}&body={b}", $"https://mail.google.com/mail/?view=cm&fs=1&to={SupportEmail}&su={s}&body={b}"]
-            : [$"https://mail.google.com/mail/?view=cm&fs=1&to={SupportEmail}&su={s}&body={b}"];
-        foreach (string uri in uris)
+        if (_feedback is { IsLoaded: true })
         {
-            try
-            {
-                Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
-                return;
-            }
-            catch (Exception ex)
-            {
-                Log.Info($"Couldn't open {uri[..Math.Min(40, uri.Length)]}: {ex.Message}");
-            }
+            _feedback.Activate();
+            return;
         }
-        CopySupportEmail();
-        _vm.ShowError("Couldn't open email", $"The address {SupportEmail} was copied. Paste it into your email.");
-    }
-
-    /// <summary>True when Windows has an app chosen for "mailto:" links.</summary>
-    private static bool HasEmailApp()
-    {
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\mailto\UserChoice");
-            return !string.IsNullOrWhiteSpace(key?.GetValue("ProgId") as string);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private static string AppVersion()
-    {
-        string version = typeof(MainWindow).Assembly
-            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion
-            ?? typeof(MainWindow).Assembly.GetName().Version?.ToString() ?? "?";
-        int plus = version.IndexOf('+');
-        return plus > 0 ? version[..plus] : version;
+        _feedback = new FeedbackWindow();
+        if (IsVisible && WindowState != WindowState.Minimized)
+            _feedback.Owner = this;
+        else
+            _feedback.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        _feedback.Closed += (_, _) => _feedback = null;
+        _feedback.Show();
     }
 
     private void OnCopySupportEmail(object sender, RoutedEventArgs e) => CopySupportEmail();

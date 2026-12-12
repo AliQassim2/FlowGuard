@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using FlowGuard.Core.Processes;
 using FlowGuard.Core.Shaping;
 using FlowGuard.Core.Sites;
 
@@ -330,6 +331,15 @@ public sealed class QosController
         if (_focusMode && _foregroundExe is not null &&
             string.Equals(key, _foregroundExe, StringComparison.OrdinalIgnoreCase))
             return Rank.Highest;
-        return _ranks.GetValueOrDefault(key, Rank.None);
+        if (_ranks.TryGetValue(key, out byte rank))
+            return rank;
+        return NoDefaultRank.Contains(key) ? Rank.None : _options.DefaultRank;
     }
+
+    /// <summary>
+    /// Keys the default number never applies to: traffic that can't be matched to an app is
+    /// short-lived leftovers, and slowing it only breaks connections that are already closing.
+    /// </summary>
+    public static readonly IReadOnlySet<string> NoDefaultRank = new HashSet<string>(
+        [ProcessResolver.Resolve(ProcessResolver.UnattributedPid).Name], StringComparer.OrdinalIgnoreCase);
 }

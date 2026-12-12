@@ -3,14 +3,16 @@ using FlowGuard.Core.Shaping;
 namespace FlowGuard.Core.Qos;
 
 /// <summary>
-/// Priority numbers: 1 is the most important, 128 the least. Apps and sites without a number
-/// (<see cref="None"/>) are left alone: never slowed by smart sharing.
+/// Priority numbers: 1 is the most important, 128 the least. Apps and sites without their own
+/// number get the default one (<see cref="QosOptions.DefaultRank"/>, 10 unless changed); with
+/// the default set to <see cref="None"/> they are left alone: never slowed by smart sharing.
 /// </summary>
 public static class Rank
 {
     public const byte None = 0;
     public const byte Highest = 1;
     public const byte Lowest = 128;
+    public const byte Default = 10;
 
     /// <summary>What the old High / Low choices map to, keeping their order with room around them.</summary>
     public const byte LegacyHigh = 10;
@@ -29,6 +31,12 @@ public sealed record QosOptions
     /// switches and work either way.
     /// </summary>
     public bool Enabled { get; init; } = true;
+
+    /// <summary>
+    /// Number used by every app and site that has none of its own (default 10), so you only
+    /// number the ones that matter more or less. <see cref="Rank.None"/> leaves them alone.
+    /// </summary>
+    public byte DefaultRank { get; init; } = Rank.Default;
 
     /// <summary>An app or site counts as "using the network" above this combined rate (default 16 KB/s).</summary>
     public long ActiveBytesPerSecond { get; init; } = 16 * 1024;

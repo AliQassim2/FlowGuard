@@ -56,6 +56,9 @@ public sealed class AutoThrottleSetting
 {
     public bool Enabled { get; set; } = true;
 
+    /// <summary>Priority number of apps and sites without their own (1..128); 0 = leave them alone.</summary>
+    public int DefaultPriority { get; set; } = Qos.Rank.Default;
+
     /// <summary>Never slow an app below this (KB/s, each way).</summary>
     public double FallbackKBps { get; set; } = 50;
 

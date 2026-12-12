@@ -42,6 +42,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _sharingEnabled = q.Enabled;
         _minKBps = q.MinBytesPerSecond / 1024.0;
         _holdSeconds = q.HoldTime.TotalSeconds;
+        _defaultRank = q.DefaultRank;
         _focusModeEnabled = service.FocusModeEnabled;
 
         GameModeOptions g = service.GameMode;
@@ -176,6 +177,28 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double? _minKBps;
     [ObservableProperty] private double? _holdSeconds;
     [ObservableProperty] private bool _focusModeEnabled;
+
+    /// <summary>Number for apps without their own; 0 = leave them alone.</summary>
+    [ObservableProperty] private double? _defaultRank;
+
+    partial void OnDefaultRankChanged(double? value)
+    {
+        if (_loading)
+            return;
+        if (value is >= 0 and <= Rank.Lowest)
+        {
+            byte rank = Rank.Clamp((int)Math.Round(value.Value));
+            _service.QosOptions = _service.QosOptions with { DefaultRank = rank };
+            Log.Info($"Default priority = {(rank == Rank.None ? "none" : rank.ToString())}");
+            foreach (AppRowViewModel row in _rows.Values)
+                row.ReloadRank();
+            Refresh();
+        }
+        else
+        {
+            SetQuietly(() => DefaultRank = _service.QosOptions.DefaultRank);
+        }
+    }
 
     partial void OnSharingEnabledChanged(bool value)
     {

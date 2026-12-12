@@ -6,7 +6,9 @@ Per-application bandwidth monitor, speed limiter and QoS for Windows.
 - **Cap** any app's download and/or upload speed (e.g. `steam.exe` at 500 KB/s).
 - **Smart sharing by priority number** (1 = most important … 128). FlowGuard learns how fast
   your line is, gives number 1 what it needs, then 2 from what's left, and so on. Equal numbers
-  share fairly. Apps without a number are left alone. Nothing is ever slowed below a minimum
+  share fairly. Apps without their own number count as **10** (change the default under Priority
+  order, or set it to 0 to leave them alone), so you only number the apps that matter more (1-9)
+  or less (11-128), e.g. Steam = 100. Nothing is ever slowed below a minimum
   (50 KB/s by default), and a lone download still gets the whole line.
 - **Game mode**: your games always come first. While one runs, a fixed amount (100 KB/s) stays
   free for it and the line is never filled completely (7 % left free), so packets don't queue
@@ -82,8 +84,9 @@ Files:
 
 ## Support
 
-Bug, question or idea? Click **Report a bug** at the top of the window (also in the tray menu):
-it opens a ready-made email (in your email app, or Gmail in the browser). Or email
+Problem or idea? Click **Report a bug** at the top of the window (also in the tray menu and
+Settings → General), write it and press **Send**: it goes straight to the developer, no email
+app or sign-in needed (your email is optional, only if you want a reply). Or email
 **aliqassim532@gmail.com** directly. Attaching the log (`%LocalAppData%\FlowGuard\flowguard.log`)
 helps a lot.
 

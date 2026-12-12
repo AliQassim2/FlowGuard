@@ -243,10 +243,10 @@
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
                 <ui:TextBox Grid.Column="5" Margin="0,0,12,0" VerticalAlignment="Center"
-                            ClearButtonEnabled="False" PlaceholderText="—" TextAlignment="Center"
+                            ClearButtonEnabled="False" PlaceholderText="{Binding RankPlaceholder}" TextAlignment="Center"
                             Text="{Binding RankText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                             IsEnabled="{Binding IsEditable}"
-                            ToolTip="Priority number: 1 is the most important, 128 the least. Empty = left alone (never slowed)." />
+                            ToolTip="Priority number: 1 is the most important, 128 the least. A faded number is the default (set under Priority order); type your own to change it, clear it to go back to the default." />
 
                 <ui:TextBox Grid.Column="6" Margin="0,0,8,0" VerticalAlignment="Center"
                             ClearButtonEnabled="False" PlaceholderText="No limit"
@@ -492,7 +492,7 @@
                         </Grid.ColumnDefinitions>
                         <DockPanel Grid.Column="0">
                             <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,8"
-                                       Text="1 gets the line first, then 2, and so on. Equal numbers share. Drag to reorder, or type a number in the list below. Apps without a number are left alone." />
+                                       Text="1 gets the line first, then 2, and so on. Equal numbers share. Drag to reorder, or type a number in the list below. Apps without their own number get the default number (right)." />
                             <Grid>
                                 <ListBox x:Name="RankList" ItemsSource="{Binding RankItems}" ItemTemplate="{StaticResource RankItemTemplate}"
                                          AllowDrop="True" HorizontalContentAlignment="Stretch"
@@ -514,7 +514,13 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="2" Style="{StaticResource SettingLabel}" Text="Default number for every other app"
+                                           ToolTip="Apps and websites without their own number get this one (1 = most important, 128 = least). 0 = leave them alone: never slowed." />
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                                    <ui:NumberBox Style="{StaticResource SmallNumber}" Width="80" Minimum="0" Maximum="128" Value="{Binding DefaultRank, Mode=TwoWay}" />
+                                </StackPanel>
                                 <TextBlock Style="{StaticResource SettingLabel}" Text="Never slow an app below" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,4">
                                     <ui:NumberBox Style="{StaticResource SmallNumber}" Width="80" Minimum="1" Maximum="100000" Value="{Binding MinKBps, Mode=TwoWay}" />
@@ -705,7 +711,7 @@
 
                         <TextBlock Style="{StaticResource SettingLabel}" Margin="0,18,0,0" Text="Support" />
                         <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,8"
-                                   Text="Found a bug or have an idea? Email me. Attaching the log (Open log) helps a lot." />
+                                   Text="Found a problem or have an idea? Send it from here: it goes straight to the developer, no email app needed." />
                         <StackPanel Orientation="Horizontal">
                             <ui:Button Content="Report a bug" Icon="{ui:SymbolIcon Bug24}" Appearance="Primary"
                                        Click="OnReportBug" Margin="0,0,8,0" />

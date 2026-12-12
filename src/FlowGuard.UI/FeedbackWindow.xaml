@@ -1,0 +1,65 @@
+<ui:FluentWindow x:Class="FlowGuard.UI.FeedbackWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="Report a problem or suggestion"
+                 Width="520" Height="560" MinWidth="420" MinHeight="460"
+                 WindowStartupLocation="CenterOwner"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 ExtendsContentIntoTitleBar="True"
+                 ShowInTaskbar="True"
+                 Icon="pack://application:,,,/Assets/flowguard.ico">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Report a problem or suggestion" ShowMaximize="False" ShowMinimize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/flowguard.ico" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1" Margin="20,4,20,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,12"
+                       Text="Tell me what went wrong or what you'd like to see. It goes straight to the developer: no email app or sign-in needed." />
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                <RadioButton x:Name="ProblemOption" Content="Problem" IsChecked="True" GroupName="Kind" Margin="0,0,16,0" />
+                <RadioButton x:Name="IdeaOption" Content="Suggestion" GroupName="Kind" />
+            </StackPanel>
+
+            <ui:TextBox x:Name="MessageText" Grid.Row="2" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140"
+                        VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MaxLength="5000"
+                        PlaceholderText="What happened, or what's your idea?" TextChanged="OnTextChanged" />
+
+            <ui:TextBox x:Name="EmailBox" Grid.Row="3" Margin="0,10,0,0" MaxLength="200"
+                        PlaceholderText="Your email (optional, only if you want a reply)" Icon="{ui:SymbolIcon Mail24}" />
+
+            <CheckBox x:Name="IncludeLogBox" Grid.Row="4" Margin="0,10,0,0" IsChecked="True">
+                <TextBlock TextWrapping="Wrap"
+                           Text="Include the end of FlowGuard's log (helps fix problems). The FlowGuard and Windows versions are always sent." />
+            </CheckBox>
+
+            <TextBlock x:Name="StatusText" Grid.Row="5" Margin="0,12,0,0" TextWrapping="Wrap" />
+
+            <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <ui:Button x:Name="CancelButton" Content="Cancel" Click="OnCancel" Margin="0,0,8,0" MinWidth="90" />
+                <ui:Button x:Name="SendButton" Content="Send" Appearance="Primary" Icon="{ui:SymbolIcon Send24}"
+                           Click="OnSend" MinWidth="110" IsEnabled="False" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

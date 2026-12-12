@@ -18,8 +18,11 @@ public class QosControllerTests : IDisposable
 
     public QosControllerTests()
     {
+        // Most tests check numbered apps against apps that are left alone; the default number
+        // (10 out of the box) has its own tests below.
         _qos = new QosController(_shaper, new QosOptions
         {
+            DefaultRank = Rank.None,
             HoldTime = TimeSpan.FromSeconds(5),
             MinBytesPerSecond = 50 * 1024,
             LineUtilization = 0.92,
@@ -98,6 +101,54 @@ public class QosControllerTests : IDisposable
         Assert.True(Uncapped("discord.exe"));
         Assert.True(Uncapped("chrome.exe"));
         Assert.Equal(6440 - 1000 - 1000 - 840, CapKB("steam.exe"), 1);
+    }
+
+    [Fact]
+    public void Out_of_the_box_every_app_without_a_number_counts_as_10()
+    {
+        Assert.Equal(10, new QosOptions().DefaultRank);
+        _qos.Options = _qos.Options with { DefaultRank = Rank.Default };
+
+        Assert.Equal(10, _qos.GetEffectiveRank("discord.exe"));
+        Assert.Equal(Rank.None, _qos.GetRank("discord.exe"));   // no number of its own
+        Assert.Equal(2, _qos.GetEffectiveRank("chrome.exe"));     // own numbers still win
+
+        // Chrome 2, Steam 4, Discord 10 (default): Discord now comes after both.
+        Eval(0, ("chrome.exe", 1000), ("discord.exe", 1000), ("steam.exe", 4000));
+        Assert.True(Uncapped("chrome.exe"));
+        Assert.Equal(6440 - 1000 - 840, CapKB("steam.exe"), 1);
+        Assert.Equal(6440 - 1000 - 4000 - 840, CapKB("discord.exe"), 1);
+    }
+
+    [Fact]
+    public void Default_10_lets_apps_numbered_above_10_be_slowed_for_every_other_app()
+    {
+        _qos.Options = _qos.Options with { DefaultRank = Rank.Default };
+        _qos.SetRank("steam.exe", 100);
+
+        // A browser nobody numbered is busy: Steam (100) gives way to it.
+        QosStatus s = Eval(0, ("msedge.exe", 2000), ("steam.exe", 5000));
+        Assert.Equal(["msedge.exe"], s.TriggeringKeys);
+        Assert.True(Uncapped("msedge.exe"));
+        Assert.Equal(6440 - 2000 - 840, CapKB("steam.exe"), 1);
+    }
+
+    [Fact]
+    public void Default_0_leaves_apps_without_a_number_alone()
+    {
+        _qos.SetRank("steam.exe", 100);
+        QosStatus s = Eval(0, ("msedge.exe", 2000), ("steam.exe", 5000));
+        Assert.False(s.IsThrottling);
+        Assert.True(Uncapped("steam.exe"));
+        Assert.Equal(Rank.None, _qos.GetEffectiveRank("msedge.exe"));
+    }
+
+    [Fact]
+    public void Unattributed_traffic_never_gets_the_default_number()
+    {
+        _qos.Options = _qos.Options with { DefaultRank = Rank.Default };
+        string unattributed = ProcessResolver.Resolve(ProcessResolver.UnattributedPid).Name;
+        Assert.Equal(Rank.None, _qos.GetEffectiveRank(unattributed));
     }
 
     [Fact]
